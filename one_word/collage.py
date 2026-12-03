@@ -48,7 +48,7 @@ n = len(have)
 fmt = lambda d: f"{['Jan.','Feb.','March','April','May','June','July','Aug.','Sept.','Oct.','Nov.','Dec.'][int(d[5:7])-1]} {int(d[8:10])}, {d[:4]}"
 first, last = fmt(one[have[0]]["date_ct"]), fmt(one[have[-1]]["date_ct"])
 d.text((PAD, 50), f"{n:,} times Elon Musk answered with one word in {YEAR}", font=big, fill=(255, 255, 255))
-d.text((PAD, 195), f"Replies and quote posts from @elonmusk whose text is a single word, {first} to {last}, in order from top left. Source: Musk Post Tracker; images are X's own embeds.", font=mid, fill=(160, 168, 176))
+d.text((PAD, 195), f"Replies and quote posts from @elonmusk whose text is a single word, {first} to {last}, oldest at top, newest at bottom. Source: Musk Post Tracker; images are X's own embeds.", font=mid, fill=(160, 168, 176))
 for k, (i, x, y, w, h) in enumerate(place):
     with Image.open(f"{SHOTS}/{i}.png") as im:
         t = im.convert("RGB").resize((w, h), Image.LANCZOS)
