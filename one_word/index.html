@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Musk One-Word Wall</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a media critic's exhibit, newspaper graphics-desk plain
+   IDEA an evidence wall: every post pinned up in order, a highlighter to pick out each word
+   PICTURE the wall itself, 3,310 real X embeds, pannable and zoomable, lit up by word
+   COLOUR white page, X ink and grey, a full-bleed near-black wall band, X blue as the one accent
+   TYPE Inter Tight 800 for heading and figures, Inter for text
+   LAYOUT heading and figures across the top, wall full width beneath; words and months side by side, then method */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#000000);--ink:light-dark(#0f1419,#e7e9ea);--mute:light-dark(#536471,#8b98a5);--rule:light-dark(#e1e8ed,#2f3336);--soft:light-dark(#f2f6f8,#16181c);--acc:#1d9bf0;--wall:#0b0d10}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(24px,3.5vw,48px);padding-inline:max(5vw,16px)}
+.in{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.6vw,52px)/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 0 12px;text-wrap:balance}
+.head{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px clamp(28px,4vw,64px);align-items:end}
+h2{font:800 clamp(22px,2.4vw,28px)/1.15 "Inter Tight",Inter,sans-serif;letter-spacing:-.01em;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);max-width:68ch;margin:0}
+.figs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 24px;border-left:1px solid var(--rule);padding-left:clamp(20px,3vw,40px)}
+.figs b{display:block;font:800 clamp(30px,3.6vw,44px)/1 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;white-space:nowrap}
+.figs span{display:block;color:var(--mute);font-size:14px;margin-top:6px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--wall);color:#e7e9ea;padding:12px max(5vw,16px)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;flex:1 1 520px}
+.chip,.btn{font:500 14px/1 Inter,sans-serif;color:#e7e9ea;background:#1c2128;border:1px solid #2f3640;border-radius:999px;padding:0 14px;min-height:36px;cursor:pointer;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:hover,.btn:hover{border-color:#5b6673}
+.chip:focus-visible,.btn:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.find{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.find input{font:16px Inter,sans-serif;width:11em;min-height:36px;border-radius:999px;border:1px solid #2f3640;background:#0b0d10;color:#fff;padding:0 14px}
+.btn{width:40px;padding:0;font-size:18px}
+.btn.wide{width:auto;padding:0 14px;font-size:14px}
+#count{font-size:14px;color:#aab4bf;white-space:nowrap;min-width:9em}
+.wall{position:relative;height:min(76vh,860px);min-height:420px;background:var(--wall);overflow:hidden;touch-action:none;cursor:grab;user-select:none}
+.wall.drag{cursor:grabbing}
+#stage{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
+#stage img{position:absolute;display:block;pointer-events:none}
+#ov{left:0;top:0}
+#mask{position:absolute;left:0;top:0;pointer-events:none;overflow:visible}
+.hint{position:absolute;right:12px;bottom:12px;font-size:13px;color:#aab4bf;background:#0b0d10d9;padding:6px 10px;border-radius:8px;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:#aab4bf;font-size:15px}
+.card{position:absolute;left:12px;top:12px;width:min(360px,calc(100% - 24px));background:#fff;color:#0f1419;border-radius:14px;padding:16px 18px;box-shadow:0 6px 24px #0008;display:none}
+.card.on{display:block}
+.card .w{font:800 34px/1.05 "Inter Tight",Inter,sans-serif;letter-spacing:-.02em;margin:0 40px 6px 0;overflow-wrap:anywhere}
+.card .m{color:#536471;font-size:14px;margin:0 0 8px}
+.card .t{font-size:15px;margin:0 0 12px;overflow-wrap:anywhere}
+.card a{color:#0f6fb3;font-weight:600}
+.card .x{position:absolute;right:8px;top:8px;width:40px;height:40px;border:0;background:none;font-size:22px;color:#536471;cursor:pointer;border-radius:50%}
+.two{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(24px,4vw,56px)}
+.sub{color:var(--mute);font-size:15px;margin:0 0 16px}
+.rows{display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;gap:5px 12px;align-items:center;font-size:15px}
+.rows .k{white-space:nowrap}
+.rows button.k{font:inherit;color:inherit;background:none;border:0;padding:2px 0;text-align:left;cursor:pointer;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:3px}
+.rows button.k:hover{text-decoration-color:var(--acc)}
+.rows .tr{height:14px;background:var(--soft);border-radius:2px}
+.rows .f{height:100%;background:var(--acc);border-radius:2px}
+.rows .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;color:var(--mute)}
+.rows .v b{color:var(--ink);font-weight:600}
+details{margin-top:16px;font-size:15px}
+summary{cursor:pointer;color:var(--mute);min-height:32px}
+.tail{color:var(--mute);line-height:1.8}
+.meth{margin-top:36px;padding-top:24px;border-top:1px solid var(--rule)}
+.meth ul{padding-left:1.2em;margin:8px 0 0;max-width:78ch;font-size:15px}
+.meth li{margin:0 0 8px}
+@media(max-width:820px){.two,.head{grid-template-columns:minmax(0,1fr)}.figs{border-left:0;padding-left:0;border-top:1px solid var(--rule);padding-top:16px}}
+@media(max-width:600px){.wall{height:62vh}.hint{display:none}.find input{width:9em}#count{min-width:0}.chips{flex-wrap:nowrap;overflow-x:auto;flex-basis:100%;padding-bottom:4px}.chip{flex:none}.figs b{font-size:30px}.lede{font-size:15px}}
+@media(prefers-reduced-motion:no-preference){#stage.glide{transition:transform .25s ease-out}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in head">
+<div><h1>Elon Musk has answered with one word 3,310 times this year</h1>
+<p class="lede">These are the replies and quote posts from @elonmusk in 2026, through Dec. 3, whose text is a single word. Every one is pinned below as X renders it, in order, January at the top and December at the bottom. Pick a word to light up every post that uses it.</p></div>
+<div class="figs" id="figs"></div>
+</div></header>
+
+<div class="bar" role="toolbar" aria-label="Wall controls">
+<div class="chips" id="chips"></div>
+<form class="find" id="findf"><input id="find" type="search" placeholder="Find a word" aria-label="Find a word" autocomplete="off"><span id="count" aria-live="polite"></span></form>
+<button class="btn" id="zo" aria-label="Zoom out">−</button><button class="btn" id="zi" aria-label="Zoom in">+</button><button class="btn wide" id="fit">Whole wall</button>
+</div>
+<div class="wall" id="wall">
+<div id="stage"><img id="ov" alt="Collage of 3,310 one-word posts by Elon Musk"><svg id="mask"></svg></div>
+<div id="load">Loading the wall…</div>
+<div class="hint">Drag to move. Pinch, Ctrl+scroll or double-click to zoom. Click a post to open it.</div>
+<div class="card" id="card" role="dialog" aria-label="Post details"><button class="x" id="cx" aria-label="Close">×</button><p class="w" id="cw"></p><p class="m" id="cm"></p><p class="t" id="ct"></p><a id="cl" href="#" target="_blank" rel="noopener">Open on X</a></div>
+</div>
+
+<section class="band"><div class="in two">
+<div><h2>"True" and "Yes" alone make up a third of them</h2><p class="sub" id="wsub"></p><div class="rows" id="words"></div>
+<details><summary id="tsum">Every other word</summary><p class="tail" id="tail"></p></details></div>
+<div><h2>A third of his replies and quotes in January, about a quarter by fall</h2><p class="sub">One-word posts each month, and their share of all his replies and quote posts that month. December runs through the 3rd.</p><div class="rows" id="months"></div>
+<div class="meth">
+<h2>How this was counted</h2>
+<ul>
+<li><b>Source:</b> the Musk Post Tracker sheet, which logs every @elonmusk post it collects hourly from GetXAPI, a scraping-based X data service. It held 19,973 posts dated Jan. 1 to Dec. 3, 2026, of which 11,744 were replies or quote posts. GetXAPI can miss posts, so treat these figures as a floor.</li>
+<li><b>One word:</b> the post's own text, after removing @-mentions and links, contains exactly one word. Punctuation, emoji and flags beside the word don't count against it ("Yup 😂" and "Bravo! 🇵🇱" are in). Numbers count as words ("1000%"). Retweets and standalone posts are left out.</li>
+<li><b>Left out:</b> 2,024 replies and quote posts with no words at all (emoji, links or tags only), and 2 posts in Japanese and Chinese script, where word boundaries can't be counted the same way.</li>
+<li><b>Images:</b> each tile is X's own embed of the post, rendered on Dec. 3, 2026, with the parent thread hidden so the tile shows his post alone. Quote posts show the quoted post inside the card, as X does. Like counts are as of that day. All 3,310 posts were still publicly visible when rendered.</li>
+</ul>
+</div></div>
+</div></section>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const MONTH_TOTALS = {"2026-01":1711,"2026-02":1515,"2026-03":1318,"2026-04":718,"2026-05":948,"2026-06":912,"2026-07":874,"2026-08":860,"2026-09":788,"2026-10":1156,"2026-11":900,"2026-12":44};
+const MN = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const wall = $("wall"), stage = $("stage"), ov = $("ov"), mask = $("mask");
+let D = null, P = [], s = 1, tx = 0, ty = 0, active = "", tileEls = {};
+const fmtDate = d => { const [a, b] = d.split(" "); const [y, m, dd] = a.split("-"); let [h, mi] = b.split(":").map(Number); const ap = h < 12 ? "AM" : "PM"; const h12 = h % 12 || 12; return `${MN[+m - 1]} ${+dd}, ${y}, ${h12}:${String(mi).padStart(2, "0")} ${ap} CT`; };
+const norm = w => w.toLowerCase();
+
+function apply() {
+  stage.style.transform = `translate(${tx}px,${ty}px) scale(${s})`;
+  if (!D) return;
+  if (s > D.ov ** -1 * 0.9) {
+    const r = wall.getBoundingClientRect();
+    const x0 = -tx / s, y0 = -ty / s, x1 = x0 + r.width / s, y1 = y0 + r.height / s;
+    for (const [x, y, w, h, n] of D.tiles) {
+      if (tileEls[n] || x > x1 || x + w < x0 || y > y1 || y + h < y0) continue;
+      const im = new Image(); im.decoding = "async"; im.src = n; im.alt = "";
+      im.style.cssText = `left:${x}px;top:${y}px;width:${w}px;height:${h}px`;
+      stage.insertBefore(im, mask); tileEls[n] = im;
+    }
+  }
+}
+function clamp() {
+  const r = wall.getBoundingClientRect(), W = D.W * s, H = D.H * s;
+  tx = W < r.width ? (r.width - W) / 2 : Math.min(0, Math.max(r.width - W, tx));
+  ty = H < r.height ? (r.height - H) / 2 : Math.min(0, Math.max(r.height - H, ty));
+}
+function fitAll(glide) {
+  const r = wall.getBoundingClientRect();
+  s = Math.min(r.width / D.W, r.height / D.H); clamp(); glideTo(glide);
+}
+function zoomAt(f, cx, cy, glide) {
+  const ns = Math.max(minS(), Math.min(1.6, s * f));
+  tx = cx - (cx - tx) * ns / s; ty = cy - (cy - ty) * ns / s; s = ns; clamp(); glideTo(glide);
+}
+const minS = () => { const r = wall.getBoundingClientRect(); return Math.min(r.width / D.W, r.height / D.H); };
+function glideTo(g) { stage.classList.toggle("glide", !!g); apply(); }
+
+function setFilter(w) {
+  active = norm(w || "");
+  for (const c of document.querySelectorAll(".chip")) c.setAttribute("aria-pressed", String(c.dataset.w === active));
+  if (!active) { mask.innerHTML = ""; $("count").textContent = `${P.length.toLocaleString()} posts`; return; }
+  let hit = P.filter(p => norm(p[7]) === active);
+  if (!hit.length) hit = P.filter(p => norm(p[7]).startsWith(active));
+  const holes = hit.map(p => `<rect x="${p[0]}" y="${p[1]}" width="${p[2]}" height="${p[3]}" rx="12"/>`).join("");
+  const outl = hit.map(p => `<rect x="${p[0] - 4}" y="${p[1] - 4}" width="${p[2] + 8}" height="${p[3] + 8}" rx="15"/>`).join("");
+  mask.innerHTML = `<defs><mask id="m"><rect width="${D.W}" height="${D.H}" fill="#fff"/><g fill="#000">${holes}</g></mask></defs><rect width="${D.W}" height="${D.H}" fill="#0b0d10" fill-opacity=".86" mask="url(#m)"/><g fill="none" stroke="#1d9bf0" stroke-width="6">${outl}</g>`;
+  $("count").textContent = hit.length ? `${hit.length.toLocaleString()} post${hit.length === 1 ? "" : "s"} lit` : "No posts use that word";
+}
+
+function hitTest(cx, cy) {
+  const x = (cx - tx) / s, y = (cy - ty) / s;
+  return P.find(p => x >= p[0] && x <= p[0] + p[2] && y >= p[1] && y <= p[1] + p[3]);
+}
+function showCard(p) {
+  $("cw").textContent = p[7];
+  $("cm").textContent = `${p[6] === "Quote" ? "Quote post" : "Reply"} · ${fmtDate(p[5])}`;
+  $("ct").textContent = p[8];
+  $("cl").href = `https://x.com/elonmusk/status/${p[4]}`;
+  $("card").classList.add("on");
+}
+$("cx").addEventListener("click", () => $("card").classList.remove("on"));
+
+const ptrs = new Map(); let moved = 0, last = null, pinch = null;
+wall.addEventListener("pointerdown", e => {
+  if (e.target.closest(".card")) return;
+  wall.setPointerCapture(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]); moved = 0; stage.classList.remove("glide");
+  if (ptrs.size === 2) { const [a, b] = [...ptrs.values()]; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]) }; }
+  wall.classList.add("drag");
+});
+wall.addEventListener("pointermove", e => {
+  if (!ptrs.has(e.pointerId) || !D) return;
+  const prev = ptrs.get(e.pointerId); ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+  const r = wall.getBoundingClientRect();
+  if (ptrs.size === 2 && pinch) {
+    const [a, b] = [...ptrs.values()], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
+    zoomAt(d / pinch.d, (a[0] + b[0]) / 2 - r.left, (a[1] + b[1]) / 2 - r.top); pinch.d = d; moved += 10; return;
+  }
+  const dx = e.clientX - prev[0], dy = e.clientY - prev[1]; moved += Math.abs(dx) + Math.abs(dy);
+  tx += dx; ty += dy; clamp(); apply();
+});
+const up = e => {
+  if (!ptrs.has(e.pointerId)) return;
+  ptrs.delete(e.pointerId); if (ptrs.size < 2) pinch = null; if (!ptrs.size) wall.classList.remove("drag");
+  if (moved < 6 && D && e.type === "pointerup") {
+    const r = wall.getBoundingClientRect(), now = Date.now(), cx = e.clientX - r.left, cy = e.clientY - r.top;
+    if (last && now - last.t < 320 && Math.hypot(cx - last.x, cy - last.y) < 20) { zoomAt(2.2, cx, cy, true); last = null; return; }
+    last = { t: now, x: cx, y: cy };
+    const p = hitTest(cx, cy); if (p) showCard(p); else $("card").classList.remove("on");
+  }
+};
+wall.addEventListener("pointerup", up); wall.addEventListener("pointercancel", up);
+wall.addEventListener("wheel", e => {
+  if (!D || !(e.ctrlKey || e.metaKey)) return;
+  e.preventDefault(); const r = wall.getBoundingClientRect();
+  zoomAt(Math.exp(-e.deltaY * 0.01), e.clientX - r.left, e.clientY - r.top);
+}, { passive: false });
+const centre = () => { const r = wall.getBoundingClientRect(); return [r.width / 2, r.height / 2]; };
+$("zi").addEventListener("click", () => D && zoomAt(1.8, ...centre(), true));
+$("zo").addEventListener("click", () => D && zoomAt(1 / 1.8, ...centre(), true));
+$("fit").addEventListener("click", () => D && fitAll(true));
+$("findf").addEventListener("submit", e => { e.preventDefault(); setFilter($("find").value.trim()); });
+$("find").addEventListener("input", e => { if (!e.target.value.trim()) setFilter(""); });
+const ro = new ResizeObserver(() => { if (D) { s = Math.max(s, minS()); clamp(); apply(); } }); ro.observe(wall);
+
+function lists() {
+  const c = new Map();
+  for (const p of P) { const k = norm(p[7]); const e = c.get(k) || { n: 0, forms: new Map() }; e.n++; e.forms.set(p[7], (e.forms.get(p[7]) || 0) + 1); c.set(k, e); }
+  const ranked = [...c.entries()].map(([k, e]) => ({ k, n: e.n, label: [...e.forms.entries()].sort((a, b) => b[1] - a[1])[0][0] })).sort((a, b) => b.n - a.n || a.k.localeCompare(b.k));
+  const top = ranked[0], months = {};
+  for (const p of P) months[p[5].slice(0, 7)] = (months[p[5].slice(0, 7)] || 0) + 1;
+  const reps = P.filter(p => p[6] === "Reply").length, total = Object.values(MONTH_TOTALS).reduce((a, b) => a + b, 0);
+  const days = (new Date(2026, 11, 3) - new Date(2026, 0, 1)) / 864e5 + 1;
+  const figs = [[P.length.toLocaleString(), "one-word replies and quote posts"], [`${Math.round(P.length / total * 100)}%`, `of his ${total.toLocaleString()} replies and quote posts`], [top.n.toLocaleString(), `times he wrote "${top.label}"`], [(P.length / days).toFixed(1), "a day on average"]];
+  $("figs").innerHTML = figs.map(() => "<div><b></b><span></span></div>").join("");
+  [...$("figs").children].forEach((d, i) => { d.firstChild.textContent = figs[i][0]; d.lastChild.textContent = figs[i][1]; });
+  $("wsub").textContent = `${ranked.length} different words in all. ${reps.toLocaleString()} of the posts are replies and ${(P.length - reps).toLocaleString()} are quote posts. Click a word to light it up on the wall.`;
+  const max = top.n, T = ranked.slice(0, 30);
+  $("words").innerHTML = T.map(() => `<button class="k"></button><div class="tr"><div class="f"></div></div><span class="v"></span>`).join("");
+  const W = $("words").children;
+  T.forEach((r, i) => { W[i * 3].textContent = r.label; W[i * 3].dataset.w = r.k; W[i * 3 + 1].firstChild.style.width = `${r.n / max * 100}%`; W[i * 3 + 2].textContent = r.n.toLocaleString(); });
+  $("words").addEventListener("click", e => { const b = e.target.closest("button.k"); if (b) { setFilter(b.dataset.w); $("find").value = ""; wall.scrollIntoView({ behavior: "smooth", block: "center" }); } });
+  const rest = ranked.slice(30); $("tsum").textContent = `The other ${rest.length} words`;
+  $("tail").textContent = rest.map(r => `${r.label} ${r.n}`).join(" · ");
+  const ms = Object.keys(MONTH_TOTALS), mmax = Math.max(...ms.map(m => months[m] || 0));
+  $("months").innerHTML = ms.map(() => `<span class="k"></span><div class="tr"><div class="f"></div></div><span class="v"><b></b> · <i></i></span>`).join("");
+  const M = $("months").children;
+  ms.forEach((m, i) => { const n = months[m] || 0; M[i * 3].textContent = MN[+m.slice(5) - 1]; M[i * 3 + 1].firstChild.style.width = `${n / mmax * 100}%`; const v = M[i * 3 + 2]; v.querySelector("b").textContent = n.toLocaleString(); v.querySelector("i").textContent = `${Math.round(n / MONTH_TOTALS[m] * 100)}%`; v.querySelector("i").style.fontStyle = "normal"; });
+  $("chips").innerHTML = `<button class="chip" data-w="">All</button>` + ranked.slice(0, 11).map(() => `<button class="chip"></button>`).join("");
+  ranked.slice(0, 11).forEach((r, i) => { const b = $("chips").children[i + 1]; b.dataset.w = r.k; b.textContent = `${r.label} ${r.n}`; });
+  $("chips").addEventListener("click", e => { const b = e.target.closest(".chip"); if (b) { setFilter(b.dataset.w); $("find").value = ""; } });
+}
+
+fetch("wall.json").then(r => r.json()).then(d => {
+  D = d; P = d.posts;
+  stage.style.width = D.W + "px"; stage.style.height = D.H + "px";
+  ov.style.width = D.W + "px"; ov.style.height = D.H + "px";
+  mask.setAttribute("width", D.W); mask.setAttribute("height", D.H); mask.setAttribute("viewBox", `0 0 ${D.W} ${D.H}`);
+  lists(); setFilter(""); fitAll(false);
+  ov.onload = () => $("load").remove(); ov.src = "overview.jpg";
+}).catch(() => { $("load").textContent = "The wall didn't load. Reload the page to try again."; });
+}
+</script>
+</body>
+</html>
