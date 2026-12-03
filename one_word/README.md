@@ -30,7 +30,14 @@ node one_word/render.js one_word/out/one_word.json one_word/out/shots 8
 python one_word/collage.py
 ```
 
+```bash
+python one_word/video.py
+```
+
 `render.js` screenshots X's own embed of each post at 2x with the parent thread hidden (about 4 posts a second; re-run it
 to retry any that failed). `collage.py` lays them out oldest first and writes `out/musk-one-word-<year>-collage.jpg` plus
 `out/site/`, the files behind the interactive wall. `index.html` is that page; its headline figures are written in, so
-update them when the numbers change. Everything under `out/` is ignored by git.
+update them when the numbers change. `video.py` renders a 60-second 1080p video, `out/musk-one-word-<year>-video.mp4`: the
+posts build into a wall in the order he posted them, growing out from the first one, then the finished wall lights up
+every "True", "Yes" and "Wow". `PREVIEW="5,20,48"` saves stills at those seconds instead of encoding. Pass the period's
+total of replies and quote posts as its argument if it isn't 11,744. Everything under `out/` is ignored by git.
